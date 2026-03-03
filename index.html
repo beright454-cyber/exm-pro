@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Kids Smart Exam 🌟</title>
+  <style>
+    /* 🌈 Rainbow Moving Background */
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(120deg, #ff9a9e, #fecfef, #e0c3fc, #8ec5fc, #a1c4fd, #c2e9fb, #ffb3ba);
+      background-size: 300% 300%;
+      animation: rainbowBg 10s ease infinite;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh; overflow-x: hidden; user-select: none;
+    }
+    @keyframes rainbowBg { 0% {background-position: 0% 50%} 50% {background-position: 100% 50%} 100% {background-position: 0% 50%} }
+
+    /* 🍼 Floating Emojis in Background */
+    .emoji-bg {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1; font-size: 40px; opacity: 0.4; pointer-events: none;
+    }
+    .emoji-bg span { position: absolute; animation: floatUp 15s linear infinite; }
+    @keyframes floatUp {
+      0% { transform: translateY(110vh) rotate(0deg); }
+      100% { transform: translateY(-10vh) rotate(360deg); }
+    }
+
+    /* 🏆 Score Banner */
+    .banner {
+      width: 100%; background-color: rgba(255, 255, 255, 0.8);
+      font-size: 28px; font-weight: bold; padding: 15px 0; text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: #ff3385; position: sticky; top: 0;
+    }
+
+    /* 📝 Question Box */
+    .container {
+      background: white; padding: 40px; border-radius: 30px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 90%; max-width: 600px;
+      margin-top: 30px; text-align: center; border: 8px solid white;
+      transition: background-color 0.5s ease; position: relative;
+    }
+    h2 { color: #333; font-size: 28px; line-height: 1.4; }
+
+    /* 🔊 Audio Button */
+    .audio-btn {
+      background-color: #ffcc00; font-size: 30px; border-radius: 50%;
+      width: 80px; height: 80px; border: none; cursor: pointer;
+      box-shadow: 0 5px 0 #cc9900; margin-bottom: 20px; transition: transform 0.1s;
+    }
+    .audio-btn:active { transform: translateY(5px); box-shadow: none; }
+
+    /* 🔘 Answer Buttons */
+    .opt-btn {
+      display: block; width: 90%; margin: 15px auto; padding: 20px;
+      border: 4px solid #fff; border-radius: 20px; font-size: 24px; cursor: pointer;
+      font-weight: bold; font-family: 'Comic Sans MS', sans-serif;
+      background: rgba(255, 255, 255, 0.9); transition: 0.2s; box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    }
+    .opt-btn:hover { transform: scale(1.05); }
+    
+    /* Correct/Wrong Styles */
+    .correct { background-color: #99ff99 !important; border-color: #33cc33 !important; color: #006600;}
+    .wrong { background-color: #ff9999 !important; border-color: #cc0000 !important; color: #660000;}
+
+    /* Feedback Overlay */
+    #feedback {
+      display: none; font-size: 100px; position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 10; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { 0% {transform: translate(-50%, -50%) scale(0);} 100% {transform: translate(-50%, -50%) scale(1);} }
+    
+    .start-btn {
+      background: #ff66a3; color: white; padding: 20px 40px; font-size: 28px;
+      border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 0 #cc0066;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="emoji-bg" id="emojiBg"></div>
+
+  <div class="banner">
+    Score: <span id="scoreDisplay">0</span> ⭐ | Question: <span id="qNumDisplay">0</span>/120
+  </div>
+
+  <div class="container" id="quizContainer">
+    <h2>🎉 Welcome to the 120-Question Super Exam! 🎉</h2>
+    <p style="font-size:20px;">Tap the right answer to get a ⭐! It will automatically move to the next question.</p>
+    <button class="start-btn" onclick="startQuiz()">Start Exam 🚀</button>
+  </div>
+
+  <div id="feedback"></div>
+
+  <script>
+    // --- The 120 Questions Array ---
+    // Format: { q: "Question", o: ["Option1", "Option2", "Option3"], a: CorrectIndex }
+    const questions = [
+      // 1-20: Colors & Basics
+      { q: "What color is an Apple?", o: ["Blue", "Red", "Green"], a: 1 },
+      { q: "What color is the Sun?", o: ["Yellow", "Purple", "Black"], a: 0 },
+      { q: "What color is a Leaf?", o: ["Pink", "Brown", "Green"], a: 2 },
+      { q: "What color is the Sky?", o: ["Red", "Blue", "Yellow"], a: 1 },
+      { q: "What color is Milk?", o: ["White", "Black", "Green"], a: 0 },
+      { q: "Which of these is a fruit?", o: ["Carrot", "Potato", "Banana"], a: 2 },
+      { q: "Which of these is an animal?", o: ["Chair", "Dog", "Table"], a: 1 },
+      { q: "What shape is a ball?", o: ["Square", "Circle", "Triangle"], a: 1 },
+      { q: "What shape is a pizza slice?", o: ["Triangle", "Circle", "Square"], a: 0 },
+      { q: "What shape is a book?", o: ["Circle", "Rectangle", "Star"], a: 1 },
+      { q: "Which animal says MEOW?", o: ["Dog", "Cat", "Cow"], a: 1 },
+      { q: "Which animal says MOO?", o: ["Cow", "Lion", "Pig"], a: 0 },
+      { q: "Which animal says WOOF?", o: ["Duck", "Cat", "Dog"], a: 2 },
+      { q: "Which animal says QUACK?", o: ["Duck", "Horse", "Sheep"], a: 0 },
+      { q: "Which animal has a very long neck?", o: ["Zebra", "Giraffe", "Elephant"], a: 1 },
+      { q: "Which animal has a trunk?", o: ["Elephant", "Tiger", "Monkey"], a: 0 },
+      { q: "Which animal hops?", o: ["Turtle", "Snake", "Rabbit"], a: 2 },
+      { q: "Which animal swims in water?", o: ["Fish", "Bird", "Cat"], a: 0 },
+      { q: "Which bird can fly high?", o: ["Penguin", "Eagle", "Ostrich"], a: 1 },
+      { q: "Which animal gives us milk?", o: ["Cow", "Lion", "Dog"], a: 0 },
+      
+      // 21-40: Body Parts & Senses
+      { q: "What do you use to SEE?", o: ["Ears", "Eyes", "Nose"], a: 1 },
+      { q: "What do you use to HEAR?", o: ["Ears", "Mouth", "Hands"], a: 0 },
+      { q: "What do you use to SMELL?", o: ["Eyes", "Ears", "Nose"], a: 2 },
+      { q: "What do you use to BITE an apple?", o: ["Teeth", "Hair", "Nose"], a: 0 },
+      { q: "How many hands do you have?", o: ["1", "2", "3"], a: 1 },
+      { q: "How many fingers on one hand?", o: ["10", "5", "2"], a: 1 },
+      { q: "What do you wear on your feet?", o: ["Hat", "Shoes", "Gloves"], a: 1 },
+      { q: "What do you wear on your head?", o: ["Socks", "Belt", "Hat"], a: 2 },
+      { q: "What do you use to hold a pencil?", o: ["Feet", "Hands", "Ears"], a: 1 },
+      { q: "How do you feel when you get a toy?", o: ["Sad", "Happy", "Angry"], a: 1 },
+      { q: "How does ice feel?", o: ["Hot", "Cold", "Warm"], a: 1 },
+      { q: "How does fire feel?", o: ["Hot", "Cold", "Freezing"], a: 0 },
+      { q: "How does sugar taste?", o: ["Sour", "Sweet", "Spicy"], a: 1 },
+      { q: "How does a lemon taste?", o: ["Sweet", "Sour", "Salty"], a: 1 },
+      { q: "When you are tired, what do you do?", o: ["Sleep", "Run", "Eat"], a: 0 },
+      { q: "What do you do with water?", o: ["Eat", "Drink", "Read"], a: 1 },
+      { q: "What do you use to brush your teeth?", o: ["Comb", "Soap", "Toothbrush"], a: 2 },
+      { q: "What do you use to wash your hands?", o: ["Mud", "Soap", "Juice"], a: 1 },
+      { q: "Where do you throw garbage?", o: ["Dustbin", "Floor", "Bed"], a: 0 },
+      { q: "What should you do before eating?", o: ["Play", "Wash hands", "Sleep"], a: 1 },
+
+      // 41-60: Counting & Math
+      { q: "Count: 1, 2, 3, 4, __?", o: ["5", "6", "7"], a: 0 },
+      { q: "What comes AFTER 9?", o: ["8", "10", "11"], a: 1 },
+      { q: "What comes BEFORE 5?", o: ["4", "6", "7"], a: 0 },
+      { q: "Which is bigger?", o: ["Mouse", "Elephant", "Ant"], a: 1 },
+      { q: "Which is smaller?", o: ["Cat", "Ant", "Dog"], a: 1 },
+      { q: "What is 1 + 1?", o: ["1", "2", "3"], a: 1 },
+      { q: "What is 2 + 1?", o: ["2", "3", "4"], a: 1 },
+      { q: "If you have 3 apples and eat 1, how many are left?", o: ["1", "2", "3"], a: 1 },
+      { q: "Which is heavier?", o: ["Feather", "Big Rock", "Leaf"], a: 1 },
+      { q: "Which is taller?", o: ["Tree", "Grass", "Flower"], a: 0 },
+      { q: "How many legs does a dog have?", o: ["2", "4", "6"], a: 1 },
+      { q: "How many legs does a bird have?", o: ["2", "4", "8"], a: 0 },
+      { q: "How many wheels on a bicycle?", o: ["2", "3", "4"], a: 0 },
+      { q: "How many wheels on a car?", o: ["2", "4", "6"], a: 1 },
+      { q: "Which line is longer: ---- or -- ?", o: ["----", "--"], a: 0 },
+      { q: "If you have 5 stars and get 1 more, how many?", o: ["4", "5", "6"], a: 2 },
+      { q: "What number is this: SEVEN?", o: ["6", "7", "8"], a: 1 },
+      { q: "Which number is TEN?", o: ["10", "1", "0"], a: 0 },
+      { q: "What comes between 2 and 4?", o: ["1", "3", "5"], a: 1 },
+      { q: "What is 0 + 5?", o: ["0", "5", "10"], a: 1 },
+
+      // 61-80: Phonics & English
+      { q: "What is the first letter of APPLE?", o: ["B", "P", "A"], a: 2 },
+      { q: "What is the first letter of BALL?", o: ["B", "D", "C"], a: 0 },
+      { q: "Which letter makes the 'Ssss' sound?", o: ["M", "S", "T"], a: 1 },
+      { q: "What comes after A, B, C...?", o: ["E", "F", "D"], a: 2 },
+      { q: "Match big M to small m:", o: ["n", "m", "w"], a: 1 },
+      { q: "Which word rhymes with CAT?", o: ["Dog", "Bat", "Sun"], a: 1 },
+      { q: "Which word rhymes with SUN?", o: ["Fun", "Log", "Pig"], a: 0 },
+      { q: "Which word rhymes with LOG?", o: ["Dog", "Pen", "Cup"], a: 0 },
+      { q: "What is the opposite of UP?", o: ["In", "Down", "Out"], a: 1 },
+      { q: "What is the opposite of BIG?", o: ["Huge", "Small", "Tall"], a: 1 },
+      { q: "What is the opposite of FAST?", o: ["Quick", "Slow", "Run"], a: 1 },
+      { q: "What is the opposite of HOT?", o: ["Cold", "Warm", "Fire"], a: 0 },
+      { q: "Find the missing letter: S _ N ☀️", o: ["A", "U", "E"], a: 1 },
+      { q: "Find the missing letter: D _ G 🐕", o: ["O", "I", "A"], a: 0 },
+      { q: "Find the missing letter: C _ T 🐈", o: ["E", "A", "U"], a: 1 },
+      { q: "Tap the VOWEL.", o: ["B", "T", "E"], a: 2 },
+      { q: "One Apple, Two ___?", o: ["Apple", "Apples", "Appless"], a: 1 },
+      { q: "One Dog, Two ___?", o: ["Dog", "Dogs", "Doges"], a: 1 },
+      { q: "Which word is an ACTION?", o: ["Run", "Chair", "Table"], a: 0 },
+      { q: "Fill in the blank: I ___ a student.", o: ["is", "am", "are"], a: 1 },
+
+      // 81-100: Nature, Sky & Weather
+      { q: "When do you see the moon? 🌙", o: ["Morning", "Night", "Afternoon"], a: 1 },
+      { q: "What twinkles in the night sky?", o: ["Stars", "Clouds", "Sun"], a: 0 },
+      { q: "What do you use when it rains? ☔", o: ["Sunglasses", "Umbrella", "Towel"], a: 1 },
+      { q: "What falls from the sky when it's cold? ❄️", o: ["Snow", "Sand", "Leaves"], a: 0 },
+      { q: "In which season is it very hot? ☀️", o: ["Winter", "Summer", "Rainy"], a: 1 },
+      { q: "Which bird dances in the rain? 🦚", o: ["Parrot", "Peacock", "Eagle"], a: 1 },
+      { q: "Where does a fish live? 🐟", o: ["Water", "Tree", "Sky"], a: 0 },
+      { q: "Where does a bird live? 🐦", o: ["Nest", "Cave", "Water"], a: 0 },
+      { q: "What color are most leaves in summer?", o: ["Green", "Blue", "Purple"], a: 0 },
+      { q: "What gives us light during the day?", o: ["Moon", "Lamp", "Sun"], a: 2 },
+      { q: "Where do apples grow?", o: ["Underground", "On Trees", "In Water"], a: 1 },
+      { q: "Which insect makes honey? 🍯", o: ["Ant", "Bee", "Fly"], a: 1 },
+      { q: "Which beautiful insect has colorful wings? 🦋", o: ["Spider", "Butterfly", "Beetle"], a: 1 },
+      { q: "What do flowers need to grow?", o: ["Juice", "Water and Sun", "Milk"], a: 1 },
+      { q: "Which is a farm animal?", o: ["Tiger", "Sheep", "Lion"], a: 1 },
+      { q: "Which animal lives in the jungle?", o: ["Cow", "Dog", "Lion"], a: 2 },
+      { q: "What does a monkey love to eat?", o: ["Bones", "Bananas", "Cheese"], a: 1 },
+      { q: "What does a rabbit love to eat?", o: ["Carrots", "Fish", "Meat"], a: 0 },
+      { q: "What does a dog love to chew?", o: ["Carrots", "Bones", "Grass"], a: 1 },
+      { q: "Which animal moves very slowly? 🐢", o: ["Rabbit", "Turtle", "Cheetah"], a: 1 },
+
+      // 101-120: Transport, Places & Community
+      { q: "Which vehicle flies in the sky? ✈️", o: ["Car", "Train", "Airplane"], a: 2 },
+      { q: "Which vehicle moves on water? 🚢", o: ["Ship", "Bus", "Bicycle"], a: 0 },
+      { q: "Where does a train travel? 🚂", o: ["Roads", "Tracks", "Sky"], a: 1 },
+      { q: "Who treats you when you are sick? 👨‍⚕️", o: ["Teacher", "Police", "Doctor"], a: 2 },
+      { q: "Who teaches you in school? 👩‍🏫", o: ["Teacher", "Farmer", "Barber"], a: 0 },
+      { q: "Who catches thieves? 👮", o: ["Baker", "Police Officer", "Pilot"], a: 1 },
+      { q: "Who cuts your hair?", o: ["Barber", "Doctor", "Plumber"], a: 0 },
+      { q: "Who brings letters to your house? ✉️", o: ["Postman", "Chef", "Firefighter"], a: 0 },
+      { q: "Where do you go to sleep?", o: ["Kitchen", "Bedroom", "Bathroom"], a: 1 },
+      { q: "Where does mommy cook food?", o: ["Bedroom", "Kitchen", "Park"], a: 1 },
+      { q: "Where do you take a bath?", o: ["Bathroom", "Living Room", "School"], a: 0 },
+      { q: "Where do you go to study? 🏫", o: ["Market", "Hospital", "School"], a: 2 },
+      { q: "Where do you go to play on slides? 🛝", o: ["Park", "Bank", "Post Office"], a: 0 },
+      { q: "What do you use to cut paper? ✂️", o: ["Spoon", "Scissors", "Pencil"], a: 1 },
+      { q: "What do you use to eat soup? 🥣", o: ["Fork", "Knife", "Spoon"], a: 2 },
+      { q: "What do you write with?", o: ["Eraser", "Pencil", "Ruler"], a: 1 },
+      { q: "What do you sit on? 🪑", o: ["Table", "Chair", "Window"], a: 1 },
+      { q: "What day comes after Sunday?", o: ["Monday", "Tuesday", "Friday"], a: 0 },
+      { q: "What tells us the time? ⏰", o: ["Clock", "Book", "Shoe"], a: 0 },
+      { q: "Are you ready to finish the exam?", o: ["YES! 🎉", "No", "Maybe"], a: 0 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    // Beautiful Pastel Colors for Question Boxes
+    const colors = ["#ffe6f2", "#e0f7fa", "#e8f5e9", "#fff9c4", "#f3e5f5", "#ffe0b2"];
+    const emojis = ["👶", "🍼", "🌟", "🎈", "🧸", "🦄", "🍭", "⚽", "🌈", "🦋"];
+
+    // Create background floating emojis
+    const bgContainer = document.getElementById('emojiBg');
+    for(let i=0; i<30; i++) {
+      let span = document.createElement('span');
+      span.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+      span.style.left = Math.random() * 100 + "vw";
+      span.style.animationDuration = (10 + Math.random() * 15) + "s";
+      span.style.animationDelay = (Math.random() * 5) + "s";
+      bgContainer.appendChild(span);
+    }
+
+    function playAudio(text) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.85; utterance.pitch = 1.2;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function playSound(type) {
+      // Small beep generated via AudioContext for feedback
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      
+      if(type === 'win') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(600, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.5, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.start(); osc.stop(ctx.currentTime + 0.3);
+      } else {
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.5, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.start(); osc.stop(ctx.currentTime + 0.3);
+      }
+    }
+
+    function startQuiz() {
+      currentQ = 0; score = 0;
+      document.getElementById('scoreDisplay').innerText = score;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      if(currentQ >= questions.length) {
+        showFinalScreen();
+        return;
+      }
+
+      const qObj = questions[currentQ];
+      const boxColor = colors[currentQ % colors.length];
+      
+      // Update UI
+      document.getElementById('qNumDisplay').innerText = currentQ + 1;
+      const container = document.getElementById('quizContainer');
+      container.style.backgroundColor = boxColor;
+      
+      let html = `
+        <h2>${currentQ + 1}. ${qObj.q}</h2>
+        <button class="audio-btn" onclick="playAudio('${qObj.q.replace(/'/g, "\\'")}')">🔊</button><br>
+      `;
+
+      qObj.o.forEach((opt, index) => {
+        html += `<button class="opt-btn" onclick="checkAnswer(${index}, this)">${opt}</button>`;
+      });
+
+      container.innerHTML = html;
+      
+      // Auto-play question audio (optional, removed to let kids click it when ready)
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+      // Prevent double clicking
+      const allBtns = document.querySelectorAll('.opt-btn');
+      allBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+      const correctIndex = questions[currentQ].a;
+      const feedback = document.getElementById('feedback');
+      
+      if(selectedIndex === correctIndex) {
+        // Right Answer! ✅
+        btnElement.classList.add('correct');
+        score++;
+        document.getElementById('scoreDisplay').innerText = score;
+        feedback.innerText = "✅";
+        playSound('win');
+      } else {
+        // Wrong Answer! ❌
+        btnElement.classList.add('wrong');
+        allBtns[correctIndex].classList.add('correct'); // Show the right one
+        feedback.innerText = "❌";
+        playSound('lose');
+      }
+
+      feedback.style.display = 'block';
+
+      // Automatically move to next question after 1.5 seconds
+      setTimeout(() => {
+        feedback.style.display = 'none';
+        currentQ++;
+        loadQuestion();
+      }, 1500);
+    }
+
+    function showFinalScreen() {
+      const container = document.getElementById('quizContainer');
+      container.style.backgroundColor = "white";
+      container.innerHTML = `
+        <h2 style="font-size:40px; color:#ff66a3;">🎉 EXAM FINISHED! 🎉</h2>
+        <p style="font-size:30px;">Your Score: <b>${score} / 120</b> ⭐</p>
+        <p style="font-size:24px;">You are an absolute superstar!</p>
+        <button class="audio-btn" style="width:100px; height:100px; font-size:40px;" onclick="playAudio('Hooray! Exam finished. You got ${score} stars! You are an absolute superstar!')">🔊</button>
+      `;
+    }
+  </script>
+</body>
+</html>
